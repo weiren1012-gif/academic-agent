@@ -1,0 +1,28 @@
+{
+  "port": 8200,
+  "siliconflow": {
+    "api_key": "",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "chat_model": "deepseek-ai/DeepSeek-V3",
+    "image_model": "black-forest-labs/FLUX.1-schnell"
+  },
+  "deepseek": {
+    "api_key": "",
+    "base_url": "https://api.deepseek.com/v1",
+    "chat_model": "deepseek-v4-pro",
+    "fast_model": "deepseek-v4-flash"
+  },
+  "comfyui": {
+    "enabled": true,
+    "instances": [
+      "http://127.0.0.1:3007",
+      "http://127.0.0.1:3100",
+      "http://127.0.0.1:3200",
+      "http://127.0.0.1:3300"
+    ],
+    "t2v_workflow": "/home/fn01/minimax-h3/workflows/minimax_h3_t2v.json",
+    "prompt_node_id": 105,
+    "resolution_node_id": 115,
+    "output_dir": "/home/fn01/minimax-h3/ComfyUI/output/video/MiniMax_H3"
+  }
+}

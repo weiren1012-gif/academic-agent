@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵犀 · 科研助手 — 浙大城市学院人工智能与文化遗产国际科研合作基地</title>
+<style>
+  :root {
+    --bg0: #06100d;
+    --bg1: #0b1a15;
+    --jade: #34d399;
+    --jade-soft: #5eead4;
+    --teal: #14b8a6;
+    --gold: #d4af37;
+    --gold-soft: #e9cf96;
+    --bronze: #b8860b;
+    --paper: #f4efe2;
+    --text: #e8efe9;
+    --muted: #8fa29a;
+    --seal: #b23a2e;
+    --card: rgba(16, 30, 26, 0.72);
+    --card2: rgba(24, 42, 36, 0.55);
+    --border: rgba(212, 175, 55, 0.18);
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --cyan: #5eead4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1200px 720px at 12% -8%, rgba(52,211,153,.14), transparent 55%),
+      radial-gradient(1000px 640px at 108% 6%, rgba(212,175,55,.10), transparent 52%),
+      radial-gradient(900px 560px at 50% 118%, rgba(20,184,166,.10), transparent 55%),
+      linear-gradient(180deg, var(--bg1), var(--bg0) 42%);
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240'%3E%3Cpath d='M0 200 Q150 120 300 180 T600 170 T900 190 T1200 160 L1200 240 L0 240 Z' fill='%230b1a15'/%3E%3Cpath d='M0 220 Q200 170 420 210 T820 200 T1200 210 L1200 240 L0 240 Z' fill='%2306100d'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: bottom;
+    opacity: .5;
+  }
+  .header {
+    position: relative; z-index: 2;
+    padding: 18px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(6,16,13,.75), rgba(6,16,13,.35));
+  }
+  .header-top { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .seal {
+    flex: none; width: 52px; height: 52px;
+    background: linear-gradient(145deg, #c94b3a, #a32e23);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(178,58,46,.45), inset 0 0 0 2px rgba(255,255,255,.14);
+    color: #fff; font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    font-weight: 700; line-height: 1.05; text-align: center; letter-spacing: 0;
+  }
+  .seal .s1 { font-size: 19px; }
+  .seal .s2 { font-size: 12px; }
+  .brand { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .brand .name {
+    font-size: 26px; font-weight: 800; letter-spacing: 1px;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+    background: linear-gradient(90deg, var(--jade-soft), var(--gold-soft));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand .name small { font-size: 15px; font-weight: 500; letter-spacing: 2px; -webkit-text-fill-color: var(--gold-soft); }
+  .brand .org {
+    font-size: 13px; color: var(--muted); letter-spacing: .5px;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .brand .org b { color: var(--gold-soft); font-weight: 600; }
+  .brand .org .sep { color: rgba(212,175,55,.4); }
+  .gpu-strip { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .gpu-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .gpu-chip b { color: var(--gold-soft); font-weight: 600; }
+  .gpu-chip .bar { width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .gpu-chip .bar i { display: block; height: 100%; border-radius: 3px; background: var(--green); transition: width .6s; }
+
+  .main {
+    position: relative; z-index: 1;
+    flex: 1; overflow-y: auto; padding: 24px 20px;
+    display: flex; flex-direction: column;
+  }
+  .container { max-width: 880px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  .msg { display: flex; gap: 12px; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg .avatar {
+    width: 38px; height: 38px; border-radius: 12px; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+    border: 1px solid var(--border);
+  }
+  .msg.user { flex-direction: row-reverse; }
+  .msg.user .avatar { background: linear-gradient(135deg, #b23a2e, #7c2a21); }
+  .msg.agent .avatar {
+    background: linear-gradient(135deg, #145c4e, #0e3a32);
+    color: var(--gold-soft); font-family: "STKaiti", "KaiTi", serif; font-weight: 700; font-size: 15px;
+  }
+  .msg .body { max-width: 80%; display: flex; flex-direction: column; gap: 8px; }
+  .msg.user .body { align-items: flex-end; }
+  .bubble {
+    padding: 13px 17px; border-radius: 15px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 15px; line-height: 1.75; white-space: pre-wrap; word-break: break-word;
+    box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  }
+  .msg.user .bubble { background: linear-gradient(135deg, rgba(212,175,55,.16), rgba(52,211,153,.08)); }
+  .bubble h1, .bubble h2, .bubble h3 { margin: 12px 0 6px; line-height: 1.4; font-family: "Noto Serif SC", "Songti SC", serif; }
+  .bubble h1 { font-size: 19px; color: var(--gold-soft); } .bubble h2 { font-size: 17px; color: var(--jade-soft); } .bubble h3 { font-size: 15px; }
+  .bubble ul, .bubble ol { margin: 6px 0 6px 20px; }
+  .bubble li { margin: 4px 0; }
+  .bubble code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  .bubble strong { color: #fff; }
+
+  .status { font-size: 13px; color: var(--jade-soft); display: flex; align-items: center; gap: 8px; }
+  .status .spinner {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid rgba(52,211,153,.25); border-top-color: var(--jade);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .artifact {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    box-shadow: 0 4px 18px rgba(0,0,0,.22);
+  }
+  .artifact .icon { font-size: 26px; }
+  .artifact .info { flex: 1; min-width: 0; }
+  .artifact .info .nm { font-size: 14px; font-weight: 600; word-break: break-all; }
+  .artifact .info .lb { font-size: 12px; color: var(--muted); }
+  .artifact a {
+    flex: none; text-decoration: none; color: #1a1400;
+    padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+  }
+  .artifact img.preview { width: 100%; max-width: 420px; border-radius: 12px; display: block; }
+  .artifact video.preview { width: 100%; max-width: 480px; border-radius: 12px; display: block; }
+
+  .outline { display: flex; flex-direction: column; gap: 8px; }
+  .outline .slide {
+    padding: 10px 14px; border-radius: 11px;
+    background: var(--card); border: 1px solid var(--border);
+  }
+  .outline .slide .t { font-weight: 600; font-size: 14px; color: var(--gold-soft); }
+  .outline .slide .b { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
+  .err { color: var(--red); font-size: 14px; }
+
+  .composer {
+    position: relative; z-index: 2; position: sticky; bottom: 0;
+    padding: 16px 20px 20px;
+    background: linear-gradient(180deg, transparent, rgba(6,16,13,.94) 42%);
+  }
+  .composer-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 14px; border-radius: 20px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 13px; color: var(--muted); transition: all .15s;
+  }
+  .chip:hover { color: #fff; border-color: var(--jade); background: rgba(52,211,153,.12); }
+  .chip.active { color: #0b1a15; background: linear-gradient(135deg, var(--jade-soft), var(--gold-soft)); border-color: transparent; font-weight: 600; }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  textarea {
+    flex: 1; resize: none; min-height: 52px; max-height: 180px;
+    padding: 14px 16px; border-radius: 15px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-size: 15px; line-height: 1.5;
+    font-family: inherit; outline: none;
+  }
+  textarea:focus { border-color: var(--jade); }
+  textarea::placeholder { color: var(--muted); }
+  .send-btn {
+    flex: none; width: 54px; height: 52px; border-radius: 15px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--teal), var(--jade));
+    color: #062019; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    transition: filter .15s;
+  }
+  .send-btn:hover { filter: brightness(1.1); }
+  .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; }
+
+  .footer {
+    position: relative; z-index: 2; text-align: center;
+    padding: 14px 20px 18px; font-size: 12px; color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: rgba(6,16,13,.4);
+  }
+  .footer b { color: var(--gold-soft); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-top">
+      <div class="seal"><span class="s1">灵犀</span></div>
+      <div class="brand">
+        <div class="name">灵犀 <small>科研助手</small></div>
+        <div class="org">
+          <b>浙大城市学院</b><span class="sep">·</span>人工智能与文化遗产国际科研合作基地
+        </div>
+      </div>
+      <div class="gpu-strip" id="gpuStrip"></div>
+    </div>
+  </div>
+
+  <div class="main" id="main">
+    <div class="container" id="chat"></div>
+  </div>
+
+  <div class="composer">
+    <div class="composer-inner">
+      <div class="chips" id="chips">
+        <div class="chip" data-mode="auto">自动识别</div>
+        <div class="chip" data-mode="lesson">✍️ 写教案</div>
+        <div class="chip" data-mode="ppt">📊 做 PPT</div>
+        <div class="chip" data-mode="image">🎨 生成配图</div>
+        <div class="chip" data-mode="video">🎬 生成视频</div>
+        <div class="chip" data-mode="chat">💬 学术问答</div>
+      </div>
+      <div class="input-row">
+        <textarea id="input" placeholder="例如：帮我写一份高中数学《函数单调性》的教案，45 分钟课时…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="send-btn" id="send" title="发送">➤</button>
+      </div>
+      <div class="hint">由 DeepSeek 大模型 + 基地 4 块本地显卡驱动 · 欢迎分享给同事与学生使用</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <b>浙大城市学院 · 人工智能与文化遗产国际科研合作基地</b> 科研助手「灵犀」<br>
+    Zhejiang University City College · AI &amp; Cultural Heritage International Research Base
+  </div>
+
+<script>
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const gpuStrip = document.getElementById('gpuStrip');
+let history = [];
+let currentMode = 'auto';
+let busy = false;
+
+function greet() {
+  const t = '您好，我是「灵犀」——浙大城市学院人工智能与文化遗产国际科研合作基地的科研助手。🙏\n\n我可以帮您：\n• 写教案 / 教学设计，并生成 Word 文档\n• 做 PPT 大纲，直接生成 .pptx 文件\n• 润色、翻译、写文献综述等论文辅助\n• 用基地显卡生成配图和视频\n\n直接告诉我您想做什么，或点下方快捷按钮试试～';
+  addAgentBubble(mdToHtml(t), false);
+}
+
+function mdToHtml(md) {
+  let esc = md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  esc = esc.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const lines = esc.split('\n');
+  let html = '', list = null;
+  const closeList = () => { if (list) { html += '</' + list + '>'; list = null; } };
+  for (const line of lines) {
+    if (/^### /.test(line)) { closeList(); html += '<h3>' + line.slice(4) + '</h3>'; }
+    else if (/^## /.test(line)) { closeList(); html += '<h2>' + line.slice(3) + '</h2>'; }
+    else if (/^# /.test(line)) { closeList(); html += '<h1>' + line.slice(2) + '</h1>'; }
+    else if (/^[-*] /.test(line)) { if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; } html += '<li>' + line.slice(2) + '</li>'; }
+    else if (/^\d+[.、] /.test(line)) { if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; } html += '<li>' + line.replace(/^\d+[.、] /, '') + '</li>'; }
+    else if (line.trim() === '') { closeList(); }
+    else { closeList(); html += line + '<br>'; }
+  }
+  closeList();
+  return html;
+}
+
+function el(html) { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+function scrollBottom() { const m = document.getElementById('main'); m.scrollTop = m.scrollHeight; }
+
+function addUserBubble(text) {
+  const m = el('<div class="msg user"><div class="avatar">🙋</div><div class="body"><div class="bubble"></div></div></div>');
+  m.querySelector('.bubble').textContent = text;
+  chatEl.appendChild(m); scrollBottom();
+}
+
+function addAgentBubble(html, stream) {
+  const m = el('<div class="msg agent"><div class="avatar">灵犀</div><div class="body"></div></div>');
+  chatEl.appendChild(m);
+  const body = m.querySelector('.body');
+  if (stream) {
+    const b = el('<div class="bubble"></div>');
+    body.appendChild(b);
+  } else if (html) {
+    const b = el('<div class="bubble"></div>');
+    b.innerHTML = html;
+    body.appendChild(b);
+  }
+  scrollBottom();
+  return body;
+}
+
+function addStatus(body, text) {
+  body.appendChild(el('<div class="status"><span class="spinner"></span>' + text.replace(/</g,'&lt;') + '</div>'));
+  scrollBottom();
+}
+function clearStatus(body) { body.querySelectorAll('.status').forEach(s => s.remove()); }
+
+function addArtifact(body, a) {
+  const kind = a.kind || 'file';
+  const icon = kind === 'image' ? '🖼️' : kind === 'video' ? '🎬' : kind === 'doc' ? '📄' : kind === 'ppt' ? '📊' : '📎';
+  let media = '';
+  if (kind === 'image') media = '<img class="preview" src="' + a.url + '">';
+  if (kind === 'video') media = '<video class="preview" controls src="' + a.url + '"></video>';
+  const m = el(
+    '<div class="artifact">' +
+    '<div class="icon">' + icon + '</div>' +
+    '<div class="info"><div class="nm">' + (a.name || '') + '</div><div class="lb">' + (a.label || '生成的文件') + '</div></div>' +
+    '<a href="' + a.url + '" download target="_blank">下载</a>' +
+    '</div>'
+  );
+  body.appendChild(m);
+  if (media) body.appendChild(el('<div class="artifact">' + media + '</div>'));
+  scrollBottom();
+}
+
+function addOutline(body, slides) {
+  const wrap = el('<div class="outline"></div>');
+  (slides || []).forEach(s => {
+    const b = (s.bullets || []).map(x => x).join('　·　');
+    wrap.appendChild(el('<div class="slide"><div class="t">' + (s.title || '').replace(/</g,'&lt;') + '</div><div class="b">' + b.replace(/</g,'&lt;') + '</div></div>'));
+  });
+  body.appendChild(wrap);
+  scrollBottom();
+}
+
+function addError(body, text) {
+  body.appendChild(el('<div class="err">⚠️ ' + text.replace(/</g,'&lt;') + '</div>'));
+  scrollBottom();
+}
+
+async function send() {
+  const text = inputEl.value.trim();
+  if (!text || busy) return;
+  busy = true;
+  sendBtn.disabled = true;
+  inputEl.value = '';
+  const mode = currentMode === 'auto' ? undefined : currentMode;
+  addUserBubble(text);
+  const body = addAgentBubble(null, true);
+  const bubble = body.querySelector('.bubble');
+  let acc = '';
+
+  history.push({ role: 'user', content: text });
+
+  try {
+    const resp = await fetch('/api/agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history, mode }),
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') continue;
+        let ev;
+        try { ev = JSON.parse(data); } catch (e) { continue; }
+        if (ev.type === 'content') {
+          acc += ev.text;
+          bubble.innerHTML = mdToHtml(acc);
+          scrollBottom();
+        } else if (ev.type === 'status') {
+          clearStatus(body);
+          addStatus(body, ev.text);
+        } else if (ev.type === 'outline') {
+          addOutline(body, ev.slides);
+        } else if (ev.type === 'artifact') {
+          clearStatus(body);
+          addArtifact(body, ev);
+        } else if (ev.type === 'error') {
+          clearStatus(body);
+          addError(body, ev.text);
+        }
+      }
+    }
+    if (acc) history.push({ role: 'assistant', content: acc });
+  } catch (e) {
+    addError(body, '网络错误：' + e.message);
+  }
+  busy = false;
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+
+sendBtn.addEventListener('click', send);
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    currentMode = c.dataset.mode;
+  });
+});
+
+async function refreshGpu() {
+  try {
+    const r = await fetch('/api/gpus');
+    const d = await r.json();
+    const gpus = d.gpus || [];
+    gpuStrip.innerHTML = gpus.map(g => {
+      const pct = g.mem_total ? Math.round(g.mem_used / g.mem_total * 100) : 0;
+      const color = pct > 90 ? 'var(--red)' : pct > 60 ? 'var(--yellow)' : 'var(--green)';
+      return '<div class="gpu-chip">' +
+        '<b>GPU' + g.index + '</b>' +
+        '<span>' + g.util + '%</span>' +
+        '<span class="bar"><i style="width:' + pct + '%;background:' + color + '"></i></span>' +
+        '<span>' + g.temp + '°C</span>' +
+        '</div>';
+    }).join('');
+  } catch (e) {}
+}
+refreshGpu();
+setInterval(refreshGpu, 5000);
+greet();
+</script>
+</body>
+</html>

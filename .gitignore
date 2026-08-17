@@ -1,0 +1,15 @@
+# 配置文件（含 API Key，勿提交）
+config.json
+
+# 生成的文件
+output/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 系统
+.DS_Store
